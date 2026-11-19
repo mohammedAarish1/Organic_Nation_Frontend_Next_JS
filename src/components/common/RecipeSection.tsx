@@ -32,8 +32,7 @@ interface RecipeSectionProps {
 async function getRecipes() {
   try {
     const res = await fetch(`${API_BASE_URL}/api/recipes`, {
-      // Revalidate every 1 hour
-      next: { revalidate: 3600 },
+      // next: { revalidate: 3600 },
     });
 
     if (!res.ok) {

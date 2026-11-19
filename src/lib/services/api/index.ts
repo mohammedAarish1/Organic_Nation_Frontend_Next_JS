@@ -1,7 +1,7 @@
 import { API_BASE_URL } from "@/constants";
 
 interface FetchOptions extends RequestInit {
-  revalidate?: number;
+  // revalidate?: number;
   noCache?: boolean; // Add this for explicit no-cache cases
 }
 
@@ -14,7 +14,7 @@ async function apiClient<T>(
   endpoint: string,
   options: FetchOptions = {},
 ): Promise<T> {
-  const { revalidate, noCache, ...fetchOptions } = options;
+  const { noCache, ...fetchOptions } = options;
 
   try {
     const res = await fetch(`${API_BASE_URL}${endpoint}`, {
@@ -23,11 +23,7 @@ async function apiClient<T>(
         ...fetchOptions.headers,
       },
       // FIXED: Default to cache, only disable if explicitly requested
-      ...(noCache
-        ? { cache: "no-store" }
-        : revalidate
-          ? { next: { revalidate } }
-          : { cache: "force-cache" }), // Cache by default
+      ...(noCache && { cache: "no-store" }), // Cache by default
       ...fetchOptions,
     });
 
@@ -58,7 +54,7 @@ export async function getProductsAndCategories() {
   try {
     return await apiClient<{ products: any[]; categoryList: Category[] }>(
       "/products",
-      { revalidate: 3600 },
+      // { revalidate: 3600 },
     );
   } catch {
     // Return empty fallback so layout never crashes
@@ -67,9 +63,15 @@ export async function getProductsAndCategories() {
 }
 
 export async function getCategories() {
-  return apiClient<string[]>("/categories", { revalidate: 3600 });
+  return apiClient<string[]>(
+    "/categories",
+    //  { revalidate: 3600 }
+  );
 }
 
 export async function getProductByCategory(slug: string) {
-  return apiClient<any>(`/products/${slug}`, { revalidate: 3600 });
+  return apiClient<any>(
+    `/products/${slug}`,
+    // { revalidate: 3600 }
+  );
 }

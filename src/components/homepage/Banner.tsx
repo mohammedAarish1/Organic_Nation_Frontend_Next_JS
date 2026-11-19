@@ -3,10 +3,7 @@ import BannerSection from "./BannerSection";
 
 async function getBanners() {
   try {
-    const res = await fetch(`${API_BASE_URL}/api/main/banners`, {
-      // Revalidate every 1 hour
-      // next: { revalidate: 10 },
-    });
+    const res = await fetch(`${API_BASE_URL}/api/main/banners`, {});
     if (!res.ok) {
       throw new Error("Failed to fetch banners");
     }

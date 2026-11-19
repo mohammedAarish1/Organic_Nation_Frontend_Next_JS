@@ -45,8 +45,6 @@ export const metadata: Metadata = {
 // async function getBlogs() {
 //   try {
 //     const res = await fetch('http://localhost:8000/api/blogs', {
-//       // Revalidate every 1 hour
-//       next: { revalidate: 3600 }
 //     });
 
 //     if (!res.ok) {

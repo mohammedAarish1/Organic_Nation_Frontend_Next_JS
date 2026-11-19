@@ -38,14 +38,14 @@ export async function generateStaticParams() {
 }
 
 // ✅ NEW — re-generate pages in background every hour (keeps stock/price fresh)
-export const revalidate = 3600;
-export const dynamicParams = true;
+// export const revalidate = 3600;
+// export const dynamicParams = true;
 
 // 👇 Your existing code — UNCHANGED
 const getProductDetails = cache(async (productId: string) => {
   const response = await fetch(
     `${API_BASE_URL}/products/product/details/${productId}`,
-    { next: { revalidate: 3600 } },
+    // { next: { revalidate: 3600 } },
   );
   if (!response.ok) return null;
   return response.json();
@@ -55,9 +55,6 @@ const getProductDetails = cache(async (productId: string) => {
 //   try {
 //     const response = await fetch(
 //       `${API_BASE_URL}/products/product/details/${productId}`,
-//       {
-//         next: { revalidate: 300 }, // cache for 5 mins, no DB hit on every visit
-//       },
 //     );
 //     if (!response.ok) return null;
 //     return response.json();

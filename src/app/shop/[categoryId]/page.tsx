@@ -2,6 +2,31 @@ import { Suspense } from "react";
 import ShopClient from "@/components/shop/ShopClient";
 import SectionHeader from "@/components/common/SectionHeader";
 import { Metadata } from "next";
+import { API_BASE_URL } from "@/constants";
+
+export const dynamicParams = false; // anything not listed at build time = 404
+
+// export async function generateStaticParams() {
+//   const res = await fetch(`${API_BASE_URL}/products/all`);
+//   const products = await res.json();
+
+//   return products.map((p) => ({
+//      categoryId: p["category-url"].toLowerCase(),
+//      productId: p["name-url"].toLowerCase(),
+//    }));
+// }
+
+export async function generateStaticParams() {
+  const res = await fetch(`${API_BASE_URL}/products/all`);
+  const products = await res.json();
+
+  const categories = new Set<string>(
+    products.map((p: any) => p["category-url"].toLowerCase()),
+  );
+  categories.add("all"); //  /shop/all page
+
+  return Array.from(categories).map((categoryId) => ({ categoryId }));
+}
 
 export async function generateMetadata({
   params,

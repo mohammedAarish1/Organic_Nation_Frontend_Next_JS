@@ -1,6 +1,8 @@
 import { API_BASE_URL } from "@/constants";
 import { MetadataRoute } from "next";
 
+export const dynamic = "force-static";
+
 // Helper to make URLs XML-safe
 function safeUrl(url: string): string {
   return url.replace(/&/g, "%26");
@@ -39,7 +41,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     const res = await fetch(`${API_BASE_URL}/products`, {
-      next: { revalidate: 3600 },
+      // next: { revalidate: 3600 },
     });
 
     if (!res.ok) throw new Error(`API responded with ${res.status}`);

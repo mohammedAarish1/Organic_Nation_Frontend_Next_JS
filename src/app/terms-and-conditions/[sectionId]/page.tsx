@@ -993,33 +993,58 @@ const DisclaimerSection = () => (
   </Section>
 );
 
+const sectionComponents = {
+  introduction: IntroductionSection,
+  terms: TermsSection,
+  "website-use": WebsiteUseSection,
+  products: ProductsSection,
+  orders: OrdersSection,
+  payment: PaymentSection,
+  shipping: ShippingSection,
+  returns: ReturnsSection,
+  indemnification: IndemnificationSection,
+  jurisdiction: JurisdictionSection,
+  "ip-rights": IPRightsSection,
+  agreement: AgreementSection,
+  submissions: SubmissionsSection,
+  disclaimer: DisclaimerSection,
+};
+
+// Required for output: 'export'. Builds one HTML page per section.
+export function generateStaticParams() {
+  return Object.keys(sectionComponents).map((sectionId) => ({ sectionId }));
+}
+
+// Any other URL returns 404 instead of silently showing the introduction
+export const dynamicParams = false;
+
 export default async function TermsAndConditionsPage({
   params,
 }: {
-  params: { sectionId: string };
+  // params: { sectionId: string };
+  params: Promise<{ sectionId: string }>;
 }) {
   const { sectionId: activeSection } = await params;
 
-  const sectionComponents = {
-    introduction: IntroductionSection,
-    terms: TermsSection,
-    "website-use": WebsiteUseSection,
-    products: ProductsSection,
-    orders: OrdersSection,
-    payment: PaymentSection,
-    shipping: ShippingSection,
-    returns: ReturnsSection,
-    indemnification: IndemnificationSection,
-    jurisdiction: JurisdictionSection,
-    "ip-rights": IPRightsSection,
-    agreement: AgreementSection,
-    submissions: SubmissionsSection,
-    disclaimer: DisclaimerSection,
-  };
+  // const sectionComponents = {
+  //   introduction: IntroductionSection,
+  //   terms: TermsSection,
+  //   "website-use": WebsiteUseSection,
+  //   products: ProductsSection,
+  //   orders: OrdersSection,
+  //   payment: PaymentSection,
+  //   shipping: ShippingSection,
+  //   returns: ReturnsSection,
+  //   indemnification: IndemnificationSection,
+  //   jurisdiction: JurisdictionSection,
+  //   "ip-rights": IPRightsSection,
+  //   agreement: AgreementSection,
+  //   submissions: SubmissionsSection,
+  //   disclaimer: DisclaimerSection,
+  // };
 
   const ActiveComponent =
-    sectionComponents[activeSection as keyof typeof sectionComponents] ||
-    IntroductionSection;
+    sectionComponents[activeSection as keyof typeof sectionComponents];
 
   return (
     <div className="mt-20 min-h-screen bg-gray-50">

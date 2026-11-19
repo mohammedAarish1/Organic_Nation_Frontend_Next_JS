@@ -4,8 +4,9 @@ import Image from "next/image";
 import { BlogsSkeleton } from "../skeletons/BlogsSkeleton";
 import SectionHeader from "./SectionHeader";
 import { NavigationButton } from "../buttons/NavigationButton";
-import { API_BASE_URL } from "@/constants";
+// import { API_BASE_URL } from "@/constants";
 import { AnimationGrid } from "../animations/animations";
+import { getBlogs } from "@/lib/utils/blogUtils";
 
 interface Blog {
   _id: string;
@@ -21,22 +22,20 @@ interface BlogSectionProps {
   homePage?: boolean;
 }
 
-async function getBlogs() {
-  try {
-    const res = await fetch(`${API_BASE_URL}/api/blogs`, {
-      // Revalidate every 1 hour
-      // next: { revalidate: 10 },
-    });
-    if (!res.ok) {
-      throw new Error("Failed to fetch blogs");
-    }
+// async function getBlogs() {
+//   try {
+//     const res = await fetch(`${API_BASE_URL}/api/blogs`, {
+//     });
+//     if (!res.ok) {
+//       throw new Error("Failed to fetch blogs");
+//     }
 
-    return res.json();
-  } catch (error) {
-    console.error("Error fetching blogsss:", error);
-    return [];
-  }
-}
+//     return res.json();
+//   } catch (error) {
+//     console.error("Error fetching blogsss:", error);
+//     return [];
+//   }
+// }
 
 // Blog Card Component (Server Component)
 const BlogCard = ({ blog, index }: { blog: Blog; index: number }) => {

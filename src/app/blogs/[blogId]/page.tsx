@@ -22,6 +22,16 @@ import {
 } from "@/components/animations/animations";
 import ShareBox from "@/components/blog-details-page/ShareBox";
 import type { Components } from "react-markdown";
+import {
+  extractKeyBenefits,
+  extractTocItems,
+  formatDate,
+  getBlogs,
+  readingTime,
+  slugify,
+  unescapeMarkdown,
+} from "@/lib/utils/blogUtils";
+import { Metadata } from "next";
 // ─── Blog data (replace with your MongoDB / fetch call) ───────────────────────
 
 type AuthorCardProps = {
@@ -30,57 +40,12 @@ type AuthorCardProps = {
   mins: number;
 };
 
-export function unescapeMarkdown(str: string): string {
-  return str
-    .replace(/\\n/g, "\n") // fix escaped newlines
-    .replace(/\\t/g, "\t") // fix escaped tabs (just in case)
-    .trim();
-}
+export const dynamicParams = false; // unknown blog slugs → 404
 
-// utils/parseBlogContent.ts
-
-export function extractTocItems(description: string): string[] {
-  return description
-    .split("\n")
-    .filter((line) => line.startsWith("## "))
-    .map((line) =>
-      line
-        .replace(/^##\s+/, "") // remove "## "
-        .replace(/\*\*/g, "") // remove bold markers
-        .replace(/:$/, "") // remove trailing colon
-        .trim(),
-    );
-}
-
-export function extractKeyBenefits(description: string): string[] {
-  const lines = description.split("\n");
-
-  const startIndex = lines.findIndex((line) =>
-    line.toLowerCase().includes("nutritional benefits"),
-  );
-
-  if (startIndex === -1) return [];
-
-  const benefits: string[] = [];
-
-  for (let i = startIndex + 1; i < lines.length; i++) {
-    const line = lines[i].trim();
-
-    // Stop at next heading
-    if (line.startsWith("#")) break;
-
-    // Match numbered list items like: 1. **Rich in Minerals**: ...
-    const match = line.match(/^\d+\.\s+\*\*(.+?)\*\*/);
-    if (match) {
-      benefits.push(match[1].replace(/:$/, "").trim());
-    }
-  }
-
-  return benefits;
-}
+const SITE_URL = "https://www.organicnation.co.in";
 
 const getBlogDetails = async (
-  titleUrl = "Discover-the-Sweetness-of-Jaggery-Powder:-A-Healthier-Alternative-to-Refined-Sugar",
+  titleUrl = "Discover-the-Sweetness-of-Jaggery-Powder-A-Healthier-Alternative-to-Refined-Sugar",
 ) => {
   try {
     const response = await axios.get(`${API_BASE_URL}/api/blogs/${titleUrl}`);
@@ -91,27 +56,41 @@ const getBlogDetails = async (
     throw error;
   }
 };
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-function formatDate(d: string) {
-  return new Date(d).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-}
-function readingTime(text: string) {
-  return Math.ceil(text.replace(/[#*`_]/g, "").split(/\s+/).length / 200);
+
+export async function generateStaticParams() {
+  const blogs = (await getBlogs()) || [];
+  // console.log('blogss', blogs)
+  return blogs.map((b: any) => ({
+    blogId: String(b["title-url"]), // must be the SAME value your detail API accepts
+  }));
 }
 
-export function slugify(text: string): string {
-  return text
-    .toString()
-    .toLowerCase()
-    .replace(/\*\*/g, "") // remove bold markers
-    .replace(/:$/, "") // remove trailing colon
-    .trim()
-    .replace(/\s+/g, "-") // spaces → hyphens
-    .replace(/[^\w-]/g, ""); // remove special chars
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ blogId: string }>;
+}): Promise<Metadata> {
+  const { blogId } = await params;
+  const post = await getBlogDetails(blogId);
+  if (!post) return {};
+
+  const description = unescapeMarkdown(post.description)
+    .replace(/[#*`_>\-]/g, "")
+    .replace(/\s+/g, " ")
+    .slice(0, 155);
+
+  return {
+    title: post.title,
+    description,
+    alternates: { canonical: `${SITE_URL}/blogs/${blogId}/` },
+    openGraph: {
+      title: post.title,
+      description,
+      type: "article",
+      url: `${SITE_URL}/blogs/${blogId}/`,
+      images: post.image ? [post.image] : [],
+    },
+  };
 }
 
 // ─── Markdown components — pure Tailwind ──────────────────────────────────────
@@ -178,11 +157,12 @@ const mdComponents: Components = {
 export default async function BlogDetailPage({
   params,
 }: {
-  params: { blogId: string };
+  params: Promise<{ blogId: string }>;
 }) {
   const { blogId } = await params;
-
+  console.log("params", params);
   const post = await getBlogDetails(blogId);
+  // if (!post) notFound();
   const description = unescapeMarkdown(post.description);
   const mins = readingTime(post.description);
   const tocItems = extractTocItems(description); // ✅ dynamic
