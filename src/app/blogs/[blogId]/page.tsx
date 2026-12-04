@@ -59,7 +59,6 @@ const getBlogDetails = async (
 
 export async function generateStaticParams() {
   const blogs = (await getBlogs()) || [];
-  // console.log('blogss', blogs)
   return blogs.map((b: any) => ({
     blogId: String(b["title-url"]), // must be the SAME value your detail API accepts
   }));
@@ -160,7 +159,6 @@ export default async function BlogDetailPage({
   params: Promise<{ blogId: string }>;
 }) {
   const { blogId } = await params;
-  console.log("params", params);
   const post = await getBlogDetails(blogId);
   // if (!post) notFound();
   const description = unescapeMarkdown(post.description);

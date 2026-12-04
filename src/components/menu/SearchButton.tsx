@@ -287,7 +287,7 @@ export default function SearchButton({
                 {loading ? (
                   <Loader2 className="h-5 w-5 shrink-0 animate-spin text-[#C9A96E]" />
                 ) : (
-                  <Search className="h-5 w-5 shrink-0 text-[#B8A898]" />
+                  <Search className="h-4 w-4 shrink-0 text-[#B8A898]" />
                 )}
 
                 <input

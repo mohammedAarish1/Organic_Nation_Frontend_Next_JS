@@ -7,7 +7,6 @@ import { useAuth } from "@/lib/custom-hooks/useAuth";
 export function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const status = useAuth();
   const router = useRouter();
-  console.log("statuss", status);
 
   useEffect(() => {
     if (status === "guest") router.replace("/login/");

@@ -42,7 +42,6 @@ export const OrderCard = memo(function OrderCard({ order, productMap }: Props) {
     useCancelOrderMutation();
 
   const totalAmount = order.subTotal + order.shippingFee;
-
   // ── Stable handlers ─────────────────────────────────────────────────────
   const openModal = useCallback(() => setShowModal(true), []);
   const closeModal = useCallback(() => setShowModal(false), []);

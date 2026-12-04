@@ -28,14 +28,14 @@ export function StatusBadge({ status }: { status: string }) {
 }
 
 export function PaymentBadge({ status }: { status: string }) {
-  const isPaid = status.toLowerCase() === "completed";
+  const isPaid = status.toLowerCase() === "paid";
 
   return (
     <div
       className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
         isPaid
-          ? "bg-gradient-to-r from-green-100 to-emerald-100 text-green-700"
-          : "bg-gradient-to-r from-amber-100 to-orange-100 text-amber-700"
+          ? "bg-linear-to-r from-green-100 to-emerald-100 text-green-700"
+          : "bg-linear-to-r from-amber-100 to-orange-100 text-amber-700"
       }`}
       aria-label={`Payment status: ${isPaid ? "Paid" : "Pending"}`}
     >
