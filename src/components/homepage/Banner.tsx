@@ -22,7 +22,7 @@ const Banner = async () => {
   return (
     <div>
       {banners.length === 0 && <div className="mt-36">Loading....</div>}
-      <BannerSection banners={banners} />
+      <BannerSection banners={banners[0]} />
     </div>
   );
 };
